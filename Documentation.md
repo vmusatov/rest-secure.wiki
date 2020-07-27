@@ -21,6 +21,10 @@
 	4.8 [Объединение валидаций](#combine_validation)<br>
 	4.9 [Условная валидация](#condition_validation)<br>
 	4.10 [Валидация по умолчанию](#default_validation)<br>
+5. [Processors](#processors)<br>
+	5.1 [Process request](#process_request)<br>
+	5.2 [Process response](#process_response)<br>
+	5.3 [Process ordering](#process_ordering)<br>
 
 <a name="static"></a>
 ## Статические импорты:
@@ -583,3 +587,105 @@ getUser(-1)
     )
     .send();
 ```
+
+<a name="processors"></a>
+## Processors
+
+Процессоры позволяют изменять запрос до его отправки и ответ до его проверки валидациями.
+На основе процессоров реализована поддержка сессий, авторизации и логирования. Также RestSecure имеет ряд собственных процессоров для обработки, изменения и сериализации данных, которые содержит *ReqeustSpecification*. Эти процессоры обрабатывают каждый отправляемый запрос.
+
+Вы можете добавлять процессоры в *RequestSpecification* с помощью метода *process(Processor processor)*:
+
+Что бы создать собственный процессор вы должны реализовать интерфейс *Processor*.
+
+<a name="process_request"></a>
+### Process request
+
+Для того что бы обработать запрос необходимо переопределить метод *processRequest(RequestContext context)*.
+В этом методе доступен объект ReqeustCotext, который проедоствляет доступ к *RequestSpecification* и всем конфигам, которые были указаны перед отправкой.
+
+```java
+public class MyRequestProcessor implements Processor {
+
+    @Override
+    public void processRequest(RequestContext context) {
+		RequestSpecification spec = context.getSpecification();
+		MyConfig myConfig = context.getConfig(MyConfig.class);
+		
+		//your request process logic...
+    }
+}
+```
+```java
+get("http://localhost/users")
+        .param("id", id)
+        .process(new MyRequestProcessor())
+        .send();
+```
+
+Пару слов про метод getConfig().
+Для того чтобы получить конкретный конфиг, из *RequestContext* вы должны передать в метод класс конфига:
+
+```java
+MyConfig myConfig = context.getConfig(MyConfig.class);
+```
+
+В случае, если ReqeustSpecification не содержит запрашиваемы конфиг, то будет создан конфиг с настройками по умолчанию:
+
+```java
+get("http://localhost/users")
+        .param("id", id)
+        .config(new MyConfig())
+        .send();
+```
+
+```java
+	MyConfig myConfig = context.getConfig(MyConfig.class);
+```
+
+В этом случае будет возвращен указанный *MyConfig* в методе *config()*
+
+```java
+get("http://localhost/users")
+        .param("id", id)
+        .send();
+```
+
+```java
+	MyConfig myConfig = context.getConfig(MyConfig.class);
+```
+
+В этом случае будет возвращен новый экземпляр *MyConfig* с настройками по умолчанию.
+
+<a name="process_response"></a>
+### Process response
+
+Для того что бы обработать ответ необходимо переопределить метод *processResponse(RequestContext context, Response response)*.
+В этом методе доступны объекты *ReqeustCotext* и *Response*.
+
+
+```java
+public class MyResponseProcessor implements Processor {
+
+    @Override
+    public void processResponse(RequestContext context, Response response) {
+		RequestSpecification spec = context.getSpecification();
+		MyConfig myConfig = context.getConfig(MyConfig.class);
+		
+		//your response process logic...
+    }
+}
+```
+```java
+get("http://localhost/users")
+        .param("id", id)
+        .process(new MyResponseProcessor())
+        .send();
+```
+
+<a name="process_ordering"></a>
+### Process ordering
+
+Если вам необходимо управлять порядком выполнения процессоров то вы можете переопределить методы *getRequestProcessOrder()* и *getResponseProcessOrder()*, которые возвращают целое число.
+Они управляют приоритетом выполения методов *processRequest()* и *processResponse()* соответственно.
+Чем меньше число, тем выше приоритет. Максимальное значение - *Integer.MIN_VALUE*, минимальное - *Integer.MAX_VALUE*. По умолчанию приоритет равен 1000.
