@@ -602,17 +602,17 @@ getUser(-1)
 ### Process request
 
 Для того что бы обработать запрос необходимо переопределить метод *processRequest(RequestContext context)*.
-В этом методе доступен объект ReqeustCotext, который проедоствляет доступ к *RequestSpecification* и всем конфигам, которые были указаны перед отправкой.
+В этом методе доступен объект ReqeustCotext, который предоставляет доступ к *RequestSpecification* и всем конфигам, которые были указаны перед отправкой.
 
 ```java
 public class MyRequestProcessor implements Processor {
 
     @Override
     public void processRequest(RequestContext context) {
-		RequestSpecification spec = context.getSpecification();
-		MyConfig myConfig = context.getConfig(MyConfig.class);
-		
-		//your request process logic...
+        RequestSpecification spec = context.getSpecification();
+        MyConfig myConfig = context.getConfig(MyConfig.class);
+
+        //your request process logic...
     }
 }
 ```
@@ -630,7 +630,7 @@ get("http://localhost/users")
 MyConfig myConfig = context.getConfig(MyConfig.class);
 ```
 
-В случае, если ReqeustSpecification не содержит запрашиваемы конфиг, то будет создан конфиг с настройками по умолчанию:
+В случае, если ReqeustSpecification не содержит запрашиваемым конфиг, то будет создан конфиг с настройками по умолчанию:
 
 ```java
 get("http://localhost/users")
@@ -669,10 +669,10 @@ public class MyResponseProcessor implements Processor {
 
     @Override
     public void processResponse(RequestContext context, Response response) {
-		RequestSpecification spec = context.getSpecification();
-		MyConfig myConfig = context.getConfig(MyConfig.class);
-		
-		//your response process logic...
+        RequestSpecification spec = context.getSpecification();
+        MyConfig myConfig = context.getConfig(MyConfig.class);
+
+        //your response process logic...
     }
 }
 ```
@@ -687,5 +687,5 @@ get("http://localhost/users")
 ### Process ordering
 
 Если вам необходимо управлять порядком выполнения процессоров то вы можете переопределить методы *getRequestProcessOrder()* и *getResponseProcessOrder()*, которые возвращают целое число.
-Они управляют приоритетом выполения методов *processRequest()* и *processResponse()* соответственно.
+Они управляют приоритетом выполнения методов *processRequest()* и *processResponse()* соответственно.
 Чем меньше число, тем выше приоритет. Максимальное значение - *Integer.MIN_VALUE*, минимальное - *Integer.MAX_VALUE*. По умолчанию приоритет равен 1000.
