@@ -652,7 +652,7 @@ get("http://localhost/users")
 ```
 
 ```java
-	MyConfig myConfig = context.getConfig(MyConfig.class);
+MyConfig myConfig = context.getConfig(MyConfig.class);
 ```
 
 В этом случае будет возвращен новый экземпляр *MyConfig* с настройками по умолчанию.
