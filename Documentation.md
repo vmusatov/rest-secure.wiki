@@ -472,7 +472,7 @@ public static Validation myCustomValidation() {
      return combine(
                 statusCode(200),
                 body("result.first_name", equalTo("Sam"))
-    );
+     );
 }
 ```
 ```java
