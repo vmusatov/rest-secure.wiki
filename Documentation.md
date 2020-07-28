@@ -470,8 +470,8 @@ get("http://localhost/users")
 ```java
 public static Validation myCustomValidation() {
      return combine(
-                    statusCode(200),
-                    body("result.first_name", equalTo("Sam"))
+                statusCode(200),
+                body("result.first_name", equalTo("Sam"))
     );
 }
 ```
