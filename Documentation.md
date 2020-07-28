@@ -478,7 +478,7 @@ public static Validation myCustomValidation() {
 ```java
 get("http://localhost/users")
         .param("id", id)
-        .validate(myCustomValidation() )
+        .validate(myCustomValidation())
         .send();
 ```
 
