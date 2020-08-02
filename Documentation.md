@@ -1,5 +1,7 @@
 1. [Статические импорты](#static)
+
 2. [Создание и отправка запроса](#create_and_send_request)
+
 3. [Спецификиция запроса](#reqeust_specification)<br>
 	3.1 [Port](#port)<br>
 	3.2 [Parameters](#parameters)<br>
@@ -21,10 +23,15 @@
 	4.8 [Объединение валидаций](#combine_validation)<br>
 	4.9 [Условная валидация](#condition_validation)<br>
 	4.10 [Валидация по умолчанию](#default_validation)<br>
-5. [Processors](#processors)<br>
-	5.1 [Process request](#process_request)<br>
-	5.2 [Process response](#process_response)<br>
-	5.3 [Process ordering](#process_ordering)<br>
+
+5. [Response](#response)<br>
+	5.1 [Cookies, Headers, Status Code...](#cookies_headers_statuscode)<br>
+	5.2 [NameValueList](#namevaluelist)<br>
+
+6. [Processors](#processors)<br>
+	6.1 [Process request](#process_request)<br>
+	6.2 [Process response](#process_response)<br>
+	6.3 [Process ordering](#process_ordering)<br>
 
 <a name="static"></a>
 ## Статические импорты:
@@ -586,6 +593,62 @@ getUser(-1)
            body("error.message", containsString("One of the specified parameters is invalid."))
     )
     .send();
+```
+
+<a name="response"></a>
+## Response
+
+Вы можете получить полное тело ответа  из объекта Response несколькими способами:
+
+```java
+Response response = get("http://localhost/users").send();
+
+String bodyAsString = response.getBody().asString();
+byte[] bodyAsByteArray = response.getBody().asByteArray();
+InputStream bodyAsInputStream = Response.getBody().asInputStream();
+```
+
+Либо,  извлечь конкретное значение из тела при помощи JSONPath:
+
+```java
+Response response = get("http://localhost/users").send();
+
+List<String> contacts = response.getBody().get("user.contacts");
+int id = response.getBody().get("user.id");
+```
+<a name="cookies_headers_statuscode"></a>
+### Cookies, Headers, Status Code...
+
+Так же вы можете получить заголовки, куки, статус код и время ответа:
+
+```java
+Response response = get("http://localhost/users").send();
+
+int statusCode = response.getStatusCode();
+String statusLine = response.getStatusLine();
+
+long responseTime = response.getTime();
+
+NameValueList<Cookie> cookies = response.getCookies();
+NameValueList<Header> headers = response.getHeaders();
+```
+
+<a name="namevaluelist"></a>
+### NameValueList
+
+Куки и заголовки могут содержать несколько значений для одного и того же имени. Они хряняться в объекте *Response* в виде *NameValueList*.
+
+Для того, что бы получить все значения заголовков и куки вы можете использовать метод *getAllValues()*:
+
+```java
+List<String> myCookieValues = response.getCookies().getAllValues("myCookieName");
+List<String> myHeaderValues = response.getHeaders().getAllValues("myHeaderName");
+```
+Для того, что бы получить первое значение заголовка и куки вы можете использовать метод *getFirst()*. Если значение с указанным именем не найдено вернется *null*:
+
+```java
+String myCookieValue = response.getCookies().getFirst("myCookieName");
+String myHeaderValue = response.getHeaders().getFirst("myHeaderName");
 ```
 
 <a name="processors"></a>
