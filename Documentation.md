@@ -6,10 +6,9 @@
 	3.1 [Port](#port)<br>
 	3.2 [Parameters](#parameters)<br>
 	3.3 [Route parameters](#route_parameters)<br>
-	3.4 [Route parameters](#route_parameters)<br>
-	3.5 [Headers](#headers)<br>
-	3.6 [Cookies](#cookies)<br>
-	3.7 [Body](#body)
+	3.4 [Headers](#headers)<br>
+	3.5 [Cookies](#cookies)<br>
+	3.6 [Body](#body)
 	
 4. [Валидация ответа](#response_validation)<br>
 	4.1 [Status code validation](#status_code_validation)<br>
