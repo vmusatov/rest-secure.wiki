@@ -28,10 +28,14 @@
 	5.1 [Cookies, Headers, Status Code...](#cookies_headers_statuscode)<br>
 	5.2 [NameValueList](#namevaluelist)<br>
 
-6. [Processors](#processors)<br>
-	6.1 [Process request](#process_request)<br>
-	6.2 [Process response](#process_response)<br>
-	6.3 [Process ordering](#process_ordering)<br>
+6. [Authentication](#authentication)<br>
+	6.1 [Basic](#basic)<br>
+	6.2 [Bearer](#bearer)<br>
+
+7. [Processors](#processors)<br>
+	7.1 [Process request](#process_request)<br>
+	7.2 [Process response](#process_response)<br>
+	7.3 [Process ordering](#process_ordering)<br>
 
 <a name="static"></a>
 ## Статические импорты:
@@ -649,6 +653,35 @@ List<String> myHeaderValues = response.getHeaders().getAllValues("myHeaderName")
 ```java
 String myCookieValue = response.getCookies().getFirst("myCookieName");
 String myHeaderValue = response.getHeaders().getFirst("myHeaderName");
+```
+
+<a name="authentication"></a>
+## Authentication
+
+Rest Secure поддерживает несколько способов аутентификации:
+
+<a name="basic"></a>
+### Basic
+
+Вы можете использовать базовую аутентификацию. Rest Secure закодирует переданную информацию в Base64 и добавит к запросу заголовок авторизации:
+
+```java
+get("http://localhost/users")
+        .param("id", id)
+        .process(basicAuth("name", "password"))
+        .send();
+```
+
+<a name="bearer"></a>
+### Bearer
+
+Rest Secure добавит к запросу заголовок авторизации с указанным токеном:
+
+```java
+get("http://localhost/users")
+        .param("id", id)
+        .process(bearerAuth("MY_TOKEN"))
+        .send();
 ```
 
 <a name="processors"></a>
