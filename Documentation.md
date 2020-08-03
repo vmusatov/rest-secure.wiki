@@ -476,40 +476,23 @@ get("http://localhost/users")
 
 Вы можете объединить несколько валидаций в одну с помощью метода *combine()*.
 
-Для того что бы указать как именно вычилсять итоговый результат объединенной валидации, между валидацями можно указывать логические операторы *AND* и *OR*.
+Для того что бы указать как именно вычислсять итоговый результат объединенной валидации, между валидацями можно указывать логические операторы *AND* и *OR*. Если между валидациями не указан логический оператор, то подразумевается *AND*.
 
-Если между валидациями не указан логический оператор, то подразумевается *AND*.
+С помощью объединения можно легко создавать свои собственные валидации:
 
 ```java
-public static Validation myCustomValidation() {
+public static Validation statusCodeBetween(int min, int max) {
      return combine(
-                statusCode(200),
-                body("result.first_name", equalTo("Sam"))
+                statusCode(greaterThan(min)),
+		AND,
+                statusCode(lessThan(max))
      );
 }
 ```
 ```java
 get("http://localhost/users")
         .param("id", id)
-        .validate(myCustomValidation())
-        .send();
-```
-
-Объединение валидаций удобно использовать, если необходимо составить сложное условие для условной валидации. Условная валидация будет рассмотрена далее.
-
-```java
-get("http://localhost/users")
-        .param("id", id)
-        .validate(
-                when(
-                    combine(
-                            statusCode(greaterThan(400)), AND, statusCode(lessThan(500))
-                    ),
-                    then(
-                            body("error.message", containsString("One of the specified parameters is invalid."))
-                    )
-                )
-        )
+        .validate(statusCodeBetween(200, 300))
         .send();
 ```
 
@@ -522,7 +505,7 @@ get("http://localhost/users")
 * boolean выражение;
 * Функциональный интерфейс Condition.
 
-Метод when() принимает первым параметром условие, а затем валидации ответа.
+Метод when() принимает первым параметром условие, а затем валидацию ответа.
 
 Рассмотрим несколько примеров:
 
@@ -538,13 +521,12 @@ get("http://localhost/users")
         .send();
 ```
 
-Валидация текста ошибки и кода ответа будут выполнены, если id меньше 0:
+Валидация текста ошибки будет выполнена, если id меньше 0:
 ```java
 get("http://localhost/users")
         .param("id", id)
         .validate(
                 when(id < 0,
-                        statusCode(400),
                         body("error.message", containsString("One of the specified parameters is invalid."))
                 )
         )
@@ -552,15 +534,30 @@ get("http://localhost/users")
 ```
 
 Для удобства можно использовать метод *then()*, который работает так же, как и *combine()* и объединяет несколько валидаций в одну.
-Таким образом можно сотавить блок условной валидации *when-then*.
+Таким образом можно составить блок условной валидации *when-then*.
 ```java
 get("http://localhost/users")
         .param("id", id)
         .validate(
                 when(id < 0, then(
-                        statusCode(400),       
+                        statusCode(400),
                         body("error.message", containsString("One of the specified parameters is invalid."))
                 ))
+        )
+        .send();
+```
+
+Также метод *when()* после условия может принимать не одну, а две валидации. В этом случае первая будет выполнена, если условие истинно, а вторая если условие не истинно. Для удобства можно использовать метод *orElse()*, который работает так же как и *then()*. Таким образом можно составить блок условной валидации *when-then-orElse*.
+
+```java
+get("http://localhost/users")
+        .param("id", id)
+        .validate(
+                when(id < 0, then(
+                        body("error.message", containsString("One of the specified parameters is invalid."))
+                ), orElse(
+			body("user.id", equalTo(id))
+		))
         )
         .send();
 ```
