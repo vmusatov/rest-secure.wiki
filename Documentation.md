@@ -31,10 +31,13 @@
 	6.1 [Basic](#basic)<br>
 	6.2 [Bearer](#bearer)<br>
 
-7. [Processors](#processors)<br>
-	7.1 [Process request](#process_request)<br>
-	7.2 [Process response](#process_response)<br>
-	7.3 [Process ordering](#process_ordering)<br>
+7. [Session](#session)<br>
+	7.1 [Session Config](#session_config)<br>
+
+8. [Processors](#processors)<br>
+	8.1 [Process request](#process_request)<br>
+	8.2 [Process response](#process_response)<br>
+	8.3 [Process ordering](#process_ordering)<br>
 
 <a name="static"></a>
 ## Статические импорты:
@@ -681,6 +684,64 @@ get("http://localhost/users")
         .param("id", id)
         .process(bearerAuth("MY_TOKEN"))
         .send();
+```
+
+<a name="session"></a>
+## Session
+
+Для того что бы отправить несколько запросов в рамках одной сессии, вам нужно к каждому добавить сессионную куку. Это довольно не удобно. Чтобы упростить работу с сессиями вы можете использовать процессор *Session*. Он автоматически определяет значение сессионной куки и добавляет его в следующие запросы.
+
+```java
+Session session = new Session();
+
+get("url")
+	.process(session)
+	.send();
+
+get("other_url")
+	.process(session)
+	.send();
+```
+
+Для более простого использования процессора *Session* с несколькими запросами, вы можете использовать метод *send()* из класса *RestSecure*. Он принимает первым параметром процессор и применяет его ко всем указанным запросам.
+
+```java
+Session session = new Session();
+
+RequestSender.send(
+	session,
+	get("url"),
+	get("other_url")
+);
+```
+
+<a name="session_config"></a>
+### Session config
+
+По умолчанию процессор *Session* пытается найти сессионную куку с именем *JSESSIONID*. Если имя вашей сессионной куки другое, то вы можете указать его с помощью *SessionConfig*:
+
+```java
+Session session = new Session();
+Config sessionIdNameConfig = sessionConfig().setSessionIdName("PHPSESSID");
+
+get("url")
+	.config(sessionIdNameConfig)
+	.process(session)
+	.send();
+
+get("other_url")
+	.config(sessionIdNameConfig)
+	.process(session)
+	.send();
+```
+
+Или установить в глобальной спецификации, чтобы это применялось ко всем запросам 
+
+```java
+RestSecure.globalSpecification
+	.config(
+		sessionConfig().setSessionIdName("PHPSESSID")
+	);
 ```
 
 <a name="processors"></a>
