@@ -708,7 +708,7 @@ get("other_url")
 ```java
 Session session = new Session();
 
-RequestSender.send(
+send(
 	session,
 	get("url"),
 	get("other_url")
