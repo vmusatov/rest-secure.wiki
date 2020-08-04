@@ -9,35 +9,37 @@
 	3.4 [Headers](#headers)<br>
 	3.5 [Cookies](#cookies)<br>
 	3.6 [Body](#body)
-	
-4. [Валидация ответа](#response_validation)<br>
-	4.1 [Status code validation](#status_code_validation)<br>
-	4.2 [Status line validation](#status_line_validation)<br>
-	4.3 [Cookies validation](#cookies_validation)<br>
-	4.4 [Headers validation](#headers_validation)<br>
-	4.5 [Body validation](#body_validation)<br>
-	4.6 [Response time validation](#time_validation)<br>
-	4.7 [Content type validation](#content_type_validation)<br>
-	4.8 [Object mapping validation](#object_validation)<br>
-	4.8 [Объединение валидаций](#combine_validation)<br>
-	4.9 [Условная валидация](#condition_validation)<br>
-	4.10 [Валидация по умолчанию](#default_validation)<br>
 
-5. [Response](#response)<br>
-	5.1 [Cookies, Headers, Status Code...](#cookies_headers_statuscode)<br>
-	5.2 [NameValueList](#namevaluelist)<br>
+4. [Глобальные значения](#global_values)<br>
 
-6. [Authentication](#authentication)<br>
-	6.1 [Basic](#basic)<br>
-	6.2 [Bearer](#bearer)<br>
+5. [Валидация ответа](#response_validation)<br>
+	5.1 [Status code validation](#status_code_validation)<br>
+	5.2 [Status line validation](#status_line_validation)<br>
+	5.3 [Cookies validation](#cookies_validation)<br>
+	5.4 [Headers validation](#headers_validation)<br>
+	5.5 [Body validation](#body_validation)<br>
+	5.6 [Response time validation](#time_validation)<br>
+	5.7 [Content type validation](#content_type_validation)<br>
+	5.8 [Object mapping validation](#object_validation)<br>
+	5.8 [Объединение валидаций](#combine_validation)<br>
+	5.9 [Условная валидация](#condition_validation)<br>
+	5.10 [Валидация по умолчанию](#default_validation)<br>
 
-7. [Session](#session)<br>
-	7.1 [Session Config](#session_config)<br>
+6. [Response](#response)<br>
+	6.1 [Cookies, Headers, Status Code...](#cookies_headers_statuscode)<br>
+	6.2 [NameValueList](#namevaluelist)<br>
 
-8. [Processors](#processors)<br>
-	8.1 [Process request](#process_request)<br>
-	8.2 [Process response](#process_response)<br>
-	8.3 [Process ordering](#process_ordering)<br>
+7. [Authentication](#authentication)<br>
+	7.1 [Basic](#basic)<br>
+	7.2 [Bearer](#bearer)<br>
+
+8. [Session](#session)<br>
+	8.1 [Session Config](#session_config)<br>
+
+9. [Processors](#processors)<br>
+	9.1 [Process request](#process_request)<br>
+	9.2 [Process response](#process_response)<br>
+	9.3 [Process ordering](#process_ordering)<br>
 
 <a name="static"></a>
 ## Статические импорты:
@@ -54,17 +56,17 @@
 
 ```java
 Response response = post("http://localhost/users")
-   .param("first_name", "firstName")
-   .param("last_name", "lastName")
-   .param("email", "email")
-   .param("phone", "phone")
-   .header("x-custom-header", "custom header")
-   .cookie("myCookie", "cookie value")
-   .validate(
-        statusCode(200),
-        body("result.first_name", equalTo("firstName"))
-   )
-   .send();
+	.param("first_name", "firstName")
+	.param("last_name", "lastName")
+	.param("email", "email")
+	.param("phone", "phone")
+	.header("x-custom-header", "custom header")
+	.cookie("myCookie", "cookie value")
+	.validate(
+		statusCode(200),
+		body("result.first_name", equalTo("firstName"))
+	)
+	.send();
 ```
 
 Параметры, заголовки и куки передаются с помощью методов *param()*, *header()* и *cookie()*.
@@ -87,14 +89,14 @@ Response response = post("http://localhost/users")
 
 ```java
 Response response = send(
-    post("http://localhost:8080/users"),
-    get("http://localhost:8080/users/1")
+	post("http://localhost:8080/users"),
+	get("http://localhost:8080/users/1")
 );
 ```
 ```java
 List<RequestSpecification> requests = Arrays.asList(
-        get("url"),
-        get("other_url")
+	get("url"),
+	get("other_url")
 );
 
  send(requests);
@@ -109,8 +111,8 @@ List<RequestSpecification> requests = Arrays.asList(
 
 ```java
 get("http://localhost/users")
-    .port(8080)
-    .send();
+	.port(8080)
+	.send();
 ```
 
 <a name="parameters"></a>
@@ -120,28 +122,28 @@ Rest Secure автоматически определит тип парамет�
 
 ```java
 get("http://localhost/users")
-    .param("name", "Sam")
-    .param("age", 20)
-    .send();
+	.param("name", "Sam")
+	.param("age", 20)
+	.send();
 ```
 
 ```java
 Parameter param = new Parameter("name", "Sam");
 
 get("http://localhost/users")
-    .param(param)
-    .send();
+	.param(param)
+	.send();
 ```
 
 ```java
 List<Parameter> params = Arrays.asList(
-      new Parameter("name", "value"),
-      new Parameter("name2", "value2")
+	new Parameter("name", "value"),
+	new Parameter("name2", "value2")
 );
 
-get("url")
-    .params(params)
-    .send();
+get("http://localhost/users")
+	.params(params)
+	.send();
 ```
 
 <a name="route_parameters"></a>
@@ -151,8 +153,8 @@ get("url")
 
 ```java
 get("http://localhost/users/{user_id}")
-    .routeParam("user_id", 1)
-    .send();
+	.routeParam("user_id", 1)
+	.send();
 ```
 
 <a name="headers"></a>
@@ -160,27 +162,27 @@ get("http://localhost/users/{user_id}")
 
 ```java
 get("http://localhost/users")
-    .header("MyHeader", "headerValue")
-    .send();
+	.header("MyHeader", "headerValue")
+	.send();
 ```
 
 ```java
 Header header = new Header("MyHeader", "headerValue");
 
 get("http://localhost/users")
-    .header(header)
-    .send();
+	.header(header)
+	.send();
 ```
 
 ```java
 List<Header> headers = Arrays.asList(
-      new Header("name", "value"),
-      new Header("name2", "value2")
+	new Header("name", "value"),
+	new Header("name2", "value2")
 );
 
-get("url")
-    .headers(headers)
-    .send();
+get("http://localhost/users")
+	.headers(headers)
+	.send();
 ```
 
 <a name="cookies"></a>
@@ -188,27 +190,27 @@ get("url")
 
 ```java
 get("http://localhost/users")
-    .cookie("MyCookie", "cookieValue")
-    .send();
+	.cookie("MyCookie", "cookieValue")
+	.send();
 ```
 
 ```java
 Cookie cookie = new Cookie("MyCookie", "cookieValue");
 
 get("http://localhost/users")
-    .cookie(cookie)
-    .send();
+	.cookie(cookie)
+	.send();
 ```
 
 ```java
 List<Cookie> headers = Arrays.asList(
-      new Cookie("name", "value"),
-      new Cookie("name2", "value2")
+	new Cookie("name", "value"),
+	new Cookie("name2", "value2")
 );
 
-get("url")
-    .cookies(headers)
-    .send();
+get("http://localhost/users")
+	.cookies(headers)
+	.send();
 ```
 
 В качестве значений параметров (кроме параметров пути), заголовков и куки, вы можете передать строку, число или объект.
@@ -221,18 +223,37 @@ get("url")
 
 ```java
 post("http://localhost/users")
-    .body("This is the request body")
-    .send();
+	.body("This is the request body")
+	.send();
 ```
 
 Eсли передан объект, он будет сериализован в JSON с помощью указанного сериализатора либо сериализатора по умолчанию, если он не указан.
 
 ```java
 post("http://localhost/users")
-    .body(new User())
-    .send();
+	.body(new User())
+	.send();
 ```
 
+<a name="global_values"></a>
+## Глобальные значения
+
+Вы можете настроить базовый URL-адрес по умолчанию, который будет использоваться для всех запросов, которые не содержат полный URL-адрес:
+
+```java
+RestSecure.baseUrl = "http://myhost";
+
+get("/users").send();
+```
+Также вы можете настроить глобальную спецификацию, которая будет применяться ко всем запросам. Здесь вы можете указать различные конфигурации, процессоры, авторизацию итд.
+
+```java
+RestSecure.globalSpecification
+	.config(
+		sessionConfig().setSessionIdName("PHPSESSID")
+	)
+	.process(basicAuth("name", "pass"))
+```
 <a name="response_validation"></a>
 ## Валидация ответа
 
@@ -246,13 +267,13 @@ post("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-    .validate(statusCode(200))
-    .send();
+	.validate(statusCode(200))
+	.send();
 ```
 ```java
 get("http://localhost/users")
-    .validate(statusCode(lessThan(400)))
-    .send();
+	.validate(statusCode(lessThan(400)))
+	.send();
 ```
 
 <a name="status_line_validation"></a>
@@ -260,17 +281,17 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-    .validate(
-            statusLine("HTTP/1.1 302 Moved Temporarily")
-    )
-    .send();
+	.validate(
+		statusLine("HTTP/1.1 302 Moved Temporarily")
+	)
+	.send();
 ```
 ```java
 get("http://localhost/users")
-    .validate(
-            statusLine(containsString("HTTP/1.1 302"))
-    )
-    .send();
+	.validate(
+		statusLine(containsString("HTTP/1.1 302"))
+	)
+	.send();
 ```
 
 <a name="cookies_validation"></a>
@@ -278,44 +299,44 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-    .validate(cookie("name", "value"))
-    .send();
+	.validate(cookie("name", "value"))
+	.send();
 ```
 ```java
 Cookie expectedCookie = new Cookie("name", "value");
 
 get("http://localhost/users")
-    .validate(cookie(expectedCookie))
-    .send();
+	.validate(cookie(expectedCookie))
+	.send();
 ```
 ```java
 get("http://localhost/users")
-    .validate(
-           cookie("name", containsString("value"))
-    )
-    .send();
+	.validate(
+		cookie("name", containsString("value"))
+	)
+	.send();
 ```
 
 Вы можете указать функцию, которая преобразует строковое значение в числовое, и затем использовать матчер для проверки уже числового значения.
 
 ```java
 get("http://localhost/users")
-    .validate(
-           cookie("name", Integer::parseInt, lessThan(1000))
-    )
-    .send();
+	.validate(
+		cookie("name", Integer::parseInt, lessThan(1000))
+	)
+	.send();
 ```
 
 Так же вы можете использовать предоставляемые RestSecure матчеры для удобной проверки элементов NameValueList
 
 ```java
 get("http://localhost/users")
-    .validate(
-           cookies(containsName("name")),
-           cookies(containsValue("value")),
-           cookies(containsPair("name2", "value2"))
-    )
-    .send();
+	.validate(
+		cookies(containsName("name")),
+		cookies(containsValue("value")),
+		cookies(containsPair("name2", "value2"))
+	)
+	.send();
 ```
 
 <a name="headers_validation"></a>
@@ -323,43 +344,43 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-    .validate(header("name", "value"))
-    .send();
+	.validate(header("name", "value"))
+	.send();
 ```
 ```java
 Header expectedHeader = new Header("name", "value");
 get("http://localhost/users")
-    .validate(header(expectedHedaer))
-    .send();
+	.validate(header(expectedHedaer))
+	.send();
 ```
 ```java
 get("http://localhost/users")
-    .validate(
-           hedaers("name", containsString("value"))
-    )
-    .send();
+	.validate(
+		hedaers("name", containsString("value"))
+	)
+	.send();
 ```
 
 Вы можете указать функцию, которая преобразует строковое значение в числовое, и затем использовать матчер для проверки уже числового значения.
 
 ```java
 get("http://localhost/users")
-    .validate(
-           header("Content-Length", Integer::parseInt, lessThan(1000))
-    )
-    .send();
+	.validate(
+		header("Content-Length", Integer::parseInt, lessThan(1000))
+	)
+	.send();
 ```
 
 Так же вы можете использовать предоставляемые RestSecure матчеры для удобной проверки элементов NameValueList
 
 ```java
 get("http://localhost/users")
-    .validate(
-           hedaers(containsName("name")),
-           hedaers(containsValue("value")),
-           hedaers(containsPair("name2", "value2"))
-    )
-    .send();
+	.validate(
+		hedaers(containsName("name")),
+		hedaers(containsValue("value")),
+		hedaers(containsPair("name2", "value2"))
+	)
+	.send();
 ```
 
 <a name="body_validation"></a>
@@ -370,11 +391,11 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-    .param("name", "Sam")
-    .validate(
-           body("user.login", equalTo("Sam"))
-    )
-    .send();
+	.param("name", "Sam")
+	.validate(
+		body("user.login", equalTo("Sam"))
+	)
+	.send();
 ```
 
 <a name="time_validation"></a>
@@ -384,18 +405,18 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-    .validate(
-           time(lessThan(2000L))
-    )
-    .send();
+	.validate(
+		time(lessThan(2000L))
+	)
+	.send();
 ```
 
 ```java
 get("http://localhost/users")
-    .validate(
-           time(lessThan(2L), TimeUnit.SECONDS)
-    )
-    .send();
+	.validate(
+		time(lessThan(2L), TimeUnit.SECONDS)
+	)
+	.send();
 ```
 
 <a name="content_type_validation"></a>
@@ -403,18 +424,18 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-    .validate(
-           contentType("application/json; charset=UTF-8")
-    )
-    .send();
+	.validate(
+		contentType("application/json; charset=UTF-8")
+	)
+	.send();
 ```
 
 ```java
 get("http://localhost/users")
-    .validate(
-           contentType(containsString("application/json"))
-    )
-    .send();
+	.validate(
+		contentType(containsString("application/json"))
+	)
+	.send();
 ```
 
 <a name="object_validation"></a>
@@ -424,11 +445,11 @@ Rest Secure может смапить json в указанный класс и, 
 
 ```java
 get("http://localhost/users")
-    .param("id", "1")
-    .validate(
-           as(User.class, user -> user.getName().equal("username"))
-    )
-    .send();
+	.param("id", "1")
+	.validate(
+		as(User.class, user -> user.getName().equal("username"))
+	)
+	.send();
 ```
 
 Так же вы можете написать свой Hamcrest матчер для объекта и использовать его.
@@ -464,11 +485,11 @@ public class UserMatcher extends TypeSafeMatcher<User> {
 
 ```java
 get("http://localhost/users")
-    .param("id", "1")
-    .validate(
-        as(User.class, loginIs("Sam"))
-    )
-    .send();
+	.param("id", "1")
+	.validate(
+		as(User.class, loginIs("Sam"))
+	)
+	.send();
 ```
 
 <a name="combine_validation"></a>
@@ -483,17 +504,17 @@ get("http://localhost/users")
 ```java
 public static Validation statusCodeBetween(int min, int max) {
      return combine(
-                statusCode(greaterThan(min)),
+		statusCode(greaterThan(min)),
 		AND,
-                statusCode(lessThan(max))
+		statusCode(lessThan(max))
      );
 }
 ```
 ```java
 get("http://localhost/users")
-        .param("id", id)
-        .validate(statusCodeBetween(200, 300))
-        .send();
+	.param("id", id)
+	.validate(statusCodeBetween(200, 300))
+	.send();
 ```
 
 <a name="condition_validation"></a>
@@ -512,13 +533,13 @@ get("http://localhost/users")
 Валидация текста ошибки будет выполнена, если статус код ответа равен 400:
 ```java
 get("http://localhost/users")
-        .param("id", id)
-        .validate(
-                when(statusCode(400),
-                        body("error.message", containsString("One of the specified parameters is invalid."))
-                )
-        )
-        .send();
+	.param("id", id)
+	.validate(
+		when(statusCode(400),
+			body("error.message", containsString("One of the specified parameters is invalid."))
+		)
+	)
+	.send();
 ```
 
 Валидация текста ошибки будет выполнена, если id меньше 0:
@@ -654,6 +675,11 @@ String myCookieValue = response.getCookies().getFirst("myCookieName");
 String myHeaderValue = response.getHeaders().getFirst("myHeaderName");
 ```
 
+Если необходимо преобразовать *NameValueList* в обычный *List*, то это можно легко сделать с помощью метода *asList()*:
+
+```java
+List<Cookie> cookies = response.getCookies().asList();
+```
 <a name="authentication"></a>
 ## Authentication
 
@@ -683,6 +709,15 @@ get("http://localhost/users")
         .send();
 ```
 
+Для более простого применения аутентификации к нескольким запросам, вы можете использовать метод *send()* из класса *RestSecure*. Он принимает первым параметром процессор и применяет его ко всем указанным запросам.
+
+```java
+send(
+	basicAuth("name", "password"),
+	get("url"),
+	get("other_url")
+);
+```
 <a name="session"></a>
 ## Session
 
