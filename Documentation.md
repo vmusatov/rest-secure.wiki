@@ -203,13 +203,13 @@ get("http://localhost/users")
 ```
 
 ```java
-List<Cookie> headers = Arrays.asList(
+List<Cookie> cookies = Arrays.asList(
 	new Cookie("name", "value"),
 	new Cookie("name2", "value2")
 );
 
 get("http://localhost/users")
-	.cookies(headers)
+	.cookies(cookies)
 	.send();
 ```
 
