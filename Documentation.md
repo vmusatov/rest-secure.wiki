@@ -4,23 +4,20 @@
 
 3. [Спецификиция запроса](#reqeust_specification)<br>
 	3.1 [Port](#port)<br>
-	3.2 [Parameters](#parameters)<br>
+	3.2 [Parameters/Headers/Cookies](#parameters_headers_cookies)<br>
 	3.3 [Route parameters](#route_parameters)<br>
-	3.4 [Headers](#headers)<br>
-	3.5 [Cookies](#cookies)<br>
-	3.6 [Body](#body)
+	3.4 [Body](#body)
 
 4. [Глобальные значения](#global_values)<br>
 
 5. [Валидация ответа](#response_validation)<br>
 	5.1 [Status code validation](#status_code_validation)<br>
 	5.2 [Status line validation](#status_line_validation)<br>
-	5.3 [Cookies validation](#cookies_validation)<br>
-	5.4 [Headers validation](#headers_validation)<br>
-	5.5 [Body validation](#body_validation)<br>
-	5.6 [Response time validation](#time_validation)<br>
-	5.7 [Content type validation](#content_type_validation)<br>
-	5.8 [Object mapping validation](#object_validation)<br>
+	5.3 [Headers/Cookies validation](#headers_cookies_validation)<br>
+	5.4 [Body validation](#body_validation)<br>
+	5.5 [Response time validation](#time_validation)<br>
+	5.6 [Content type validation](#content_type_validation)<br>
+	5.7 [Object mapping validation](#object_validation)<br>
 	5.8 [Объединение валидаций](#combine_validation)<br>
 	5.9 [Условная валидация](#condition_validation)<br>
 	5.10 [Валидация по умолчанию](#default_validation)<br>
@@ -89,8 +86,8 @@ Response response = post("http://localhost/users")
 
 ```java
 Response response = send(
-	post("http://localhost:8080/users"),
-	get("http://localhost:8080/users/1")
+	post("url"),
+	get("other_url")
 );
 ```
 ```java
@@ -115,23 +112,32 @@ get("http://localhost/users")
 	.send();
 ```
 
-<a name="parameters"></a>
-### Parameters 
+<a name="parameters_headers_cookies"></a>
+### Parameters/Headers/Cookies
 
-Rest Secure автоматически определит тип параметра (запроса или формы) на основе выбранного метода:
+Rest Secure автоматически определит тип параметра (запроса или формы) на основе выбранного метода.
+
+В качестве значений параметров, заголовков и куки, вы можете передать строку, число или объект.
+В случае, если передан объект, он будет сериализован с помощью указанного сериализатора либо сериализатора по умолчанию, если он не указан.
 
 ```java
 get("http://localhost/users")
 	.param("name", "Sam")
 	.param("age", 20)
+	.header("MyHeader", "headerValue")
+	.cookie("MyCookie", "cookieValue")
 	.send();
 ```
 
 ```java
 Parameter param = new Parameter("name", "Sam");
+Header header = new Header("MyHeader", "headerValue");
+Cookie cookie = new Cookie("MyCookie", "cookieValue");
 
 get("http://localhost/users")
 	.param(param)
+	.header(header)
+	.cookie(cookie)
 	.send();
 ```
 
@@ -141,8 +147,20 @@ List<Parameter> params = Arrays.asList(
 	new Parameter("name2", "value2")
 );
 
+List<Header> headers = Arrays.asList(
+	new Header("name", "value"),
+	new Header("name2", "value2")
+);
+
+List<Cookie> cookies = Arrays.asList(
+	new Cookie("name", "value"),
+	new Cookie("name2", "value2")
+);
+
 get("http://localhost/users")
 	.params(params)
+	.headers(headers)
+	.cookies(cookies)
 	.send();
 ```
 
@@ -156,65 +174,6 @@ get("http://localhost/users/{user_id}")
 	.routeParam("user_id", 1)
 	.send();
 ```
-
-<a name="headers"></a>
-### Headers 
-
-```java
-get("http://localhost/users")
-	.header("MyHeader", "headerValue")
-	.send();
-```
-
-```java
-Header header = new Header("MyHeader", "headerValue");
-
-get("http://localhost/users")
-	.header(header)
-	.send();
-```
-
-```java
-List<Header> headers = Arrays.asList(
-	new Header("name", "value"),
-	new Header("name2", "value2")
-);
-
-get("http://localhost/users")
-	.headers(headers)
-	.send();
-```
-
-<a name="cookies"></a>
-### Cookies
-
-```java
-get("http://localhost/users")
-	.cookie("MyCookie", "cookieValue")
-	.send();
-```
-
-```java
-Cookie cookie = new Cookie("MyCookie", "cookieValue");
-
-get("http://localhost/users")
-	.cookie(cookie)
-	.send();
-```
-
-```java
-List<Cookie> cookies = Arrays.asList(
-	new Cookie("name", "value"),
-	new Cookie("name2", "value2")
-);
-
-get("http://localhost/users")
-	.cookies(cookies)
-	.send();
-```
-
-В качестве значений параметров (кроме параметров пути), заголовков и куки, вы можете передать строку, число или объект.
-В случае, если передан объект, он будет сериализован с помощью указанного сериализатора либо сериализатора по умолчанию, если он не указан.
 
 <a name="body"></a>
 ### Body
@@ -267,12 +226,10 @@ RestSecure.globalSpecification
 
 ```java
 get("http://localhost/users")
-	.validate(statusCode(200))
-	.send();
-```
-```java
-get("http://localhost/users")
-	.validate(statusCode(lessThan(400)))
+	.validate(
+		statusCode(200),
+		statusCode(lessThan(400))
+	)
 	.send();
 ```
 
@@ -282,81 +239,40 @@ get("http://localhost/users")
 ```java
 get("http://localhost/users")
 	.validate(
-		statusLine("HTTP/1.1 302 Moved Temporarily")
-	)
-	.send();
-```
-```java
-get("http://localhost/users")
-	.validate(
+		statusLine("HTTP/1.1 302 Moved Temporarily"),
 		statusLine(containsString("HTTP/1.1 302"))
 	)
 	.send();
 ```
 
-<a name="cookies_validation"></a>
-### Cookies validation
+<a name="headers_cookies_validation"></a>
+### Headers/Cookies validation
 
 ```java
 get("http://localhost/users")
-	.validate(cookie("name", "value"))
+	.validate(
+		header("name", "value"),
+		cookie("name", "value")
+	)
 	.send();
 ```
 ```java
 Cookie expectedCookie = new Cookie("name", "value");
-
-get("http://localhost/users")
-	.validate(cookie(expectedCookie))
-	.send();
-```
-```java
-get("http://localhost/users")
-	.validate(
-		cookie("name", containsString("value"))
-	)
-	.send();
-```
-
-Вы можете указать функцию, которая преобразует строковое значение в числовое, и затем использовать матчер для проверки уже числового значения.
-
-```java
-get("http://localhost/users")
-	.validate(
-		cookie("name", Integer::parseInt, lessThan(1000))
-	)
-	.send();
-```
-
-Так же вы можете использовать предоставляемые RestSecure матчеры для удобной проверки элементов NameValueList
-
-```java
-get("http://localhost/users")
-	.validate(
-		cookies(containsName("name")),
-		cookies(containsValue("value")),
-		cookies(containsPair("name2", "value2"))
-	)
-	.send();
-```
-
-<a name="headers_validation"></a>
-### Headers validation
-
-```java
-get("http://localhost/users")
-	.validate(header("name", "value"))
-	.send();
-```
-```java
 Header expectedHeader = new Header("name", "value");
+
 get("http://localhost/users")
-	.validate(header(expectedHedaer))
+	.validate(
+		header(expectedHedaer),
+		cookie(expectedCookie)
+	)
 	.send();
 ```
+
 ```java
 get("http://localhost/users")
 	.validate(
-		hedaers("name", containsString("value"))
+		header("name", containsString("value")),
+		cookie("name", equalTo("value"))
 	)
 	.send();
 ```
@@ -366,7 +282,8 @@ get("http://localhost/users")
 ```java
 get("http://localhost/users")
 	.validate(
-		header("Content-Length", Integer::parseInt, lessThan(1000))
+		header("Content-Length", Integer::parseInt, lessThan(1000)),
+		cookie("name", Integer::parseInt, greaterThan(500))
 	)
 	.send();
 ```
@@ -378,7 +295,11 @@ get("http://localhost/users")
 	.validate(
 		hedaers(containsName("name")),
 		hedaers(containsValue("value")),
-		hedaers(containsPair("name2", "value2"))
+		hedaers(containsPair("name2", "value2")),
+
+		cookies(containsName("name")),
+		cookies(containsValue("value")),
+		cookies(containsPair("name2", "value2"))
 	)
 	.send();
 ```
@@ -401,19 +322,12 @@ get("http://localhost/users")
 <a name="time_validation"></a>
 ### Response time validation
 
-Вы можете проверять время ответа сервера.
+Вы можете проверять время ответа сервера в миллисекундах, либо указать TimeUnit.
 
 ```java
 get("http://localhost/users")
 	.validate(
-		time(lessThan(2000L))
-	)
-	.send();
-```
-
-```java
-get("http://localhost/users")
-	.validate(
+		time(lessThan(2000L)),
 		time(lessThan(2L), TimeUnit.SECONDS)
 	)
 	.send();
@@ -425,14 +339,7 @@ get("http://localhost/users")
 ```java
 get("http://localhost/users")
 	.validate(
-		contentType("application/json; charset=UTF-8")
-	)
-	.send();
-```
-
-```java
-get("http://localhost/users")
-	.validate(
+		contentType("application/json; charset=UTF-8"),
 		contentType(containsString("application/json"))
 	)
 	.send();
@@ -575,8 +482,10 @@ get("http://localhost/users")
         .param("id", id)
         .validate(
                 when(id < 0, then(
+                        statusCode(400),
                         body("error.message", containsString("One of the specified parameters is invalid."))
                 ), orElse(
+			statusCode(200),
 			body("user.id", equalTo(id))
 		))
         )
