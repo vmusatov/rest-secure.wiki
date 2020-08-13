@@ -59,7 +59,7 @@ Response response = post("http://localhost/users")
 	.param("phone", "phone")
 	.header("x-custom-header", "custom header")
 	.cookie("myCookie", "cookie value")
-	.validate(
+	.expect(
 		statusCode(200),
 		body("result.first_name", equalTo("firstName"))
 	)
@@ -68,7 +68,7 @@ Response response = post("http://localhost/users")
 
 Параметры, заголовки и куки передаются с помощью методов *param()*, *header()* и *cookie()*.
 
-В методе *validate()* указаны валидации, которые проверяют ответ сервера.
+В методе *expect()* указаны валидации, которые проверяют ответ сервера.
 
 В данном случае мы проверяем, что статус код ответа равен 200 и, с помощью JsonPath, находим имя пользователя и проверяем, что оно соответствует тому имени, что мы передали в запросе.
 
@@ -216,7 +216,7 @@ RestSecure.globalSpecification
 <a name="response_validation"></a>
 ## Валидация ответа
 
-Чтобы добавить валидацию ответа в *RequestSpecification*, необходимо использовать метод *validate()*.
+Чтобы добавить валидацию ответа в *RequestSpecification*, необходимо использовать метод *expect()*.
 
 Полный набор валидаций представлен в классе *com.restsecure.Validations*.
 Валидации, помимо конкретных значений, могут принимать матчеры Hamcrest для более удобной проверки.
@@ -226,7 +226,7 @@ RestSecure.globalSpecification
 
 ```java
 get("http://localhost/users")
-	.validate(
+	.expect(
 		statusCode(200),
 		statusCode(lessThan(400))
 	)
@@ -238,7 +238,7 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-	.validate(
+	.expect(
 		statusLine("HTTP/1.1 302 Moved Temporarily"),
 		statusLine(containsString("HTTP/1.1 302"))
 	)
@@ -250,7 +250,7 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-	.validate(
+	.expect(
 		header("name", "value"),
 		cookie("name", "value")
 	)
@@ -261,7 +261,7 @@ Cookie expectedCookie = new Cookie("name", "value");
 Header expectedHeader = new Header("name", "value");
 
 get("http://localhost/users")
-	.validate(
+	.expect(
 		header(expectedHedaer),
 		cookie(expectedCookie)
 	)
@@ -270,7 +270,7 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-	.validate(
+	.expect(
 		header("name", containsString("value")),
 		cookie("name", equalTo("value"))
 	)
@@ -281,7 +281,7 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-	.validate(
+	.expect(
 		header("Content-Length", Integer::parseInt, lessThan(1000)),
 		cookie("name", Integer::parseInt, greaterThan(500))
 	)
@@ -292,7 +292,7 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-	.validate(
+	.expect(
 		hedaers(containsName("name")),
 		hedaers(containsValue("value")),
 		hedaers(containsPair("name2", "value2")),
@@ -313,7 +313,7 @@ get("http://localhost/users")
 ```java
 get("http://localhost/users")
 	.param("name", "Sam")
-	.validate(
+	.expect(
 		body("user.login", equalTo("Sam"))
 	)
 	.send();
@@ -326,7 +326,7 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-	.validate(
+	.expect(
 		time(lessThan(2000L)),
 		time(lessThan(2L), TimeUnit.SECONDS)
 	)
@@ -338,7 +338,7 @@ get("http://localhost/users")
 
 ```java
 get("http://localhost/users")
-	.validate(
+	.expect(
 		contentType("application/json; charset=UTF-8"),
 		contentType(containsString("application/json"))
 	)
@@ -353,7 +353,7 @@ Rest Secure может смапить json в указанный класс и, 
 ```java
 get("http://localhost/users")
 	.param("id", "1")
-	.validate(
+	.expect(
 		as(User.class, user -> user.getName().equal("username"))
 	)
 	.send();
@@ -393,7 +393,7 @@ public class UserMatcher extends TypeSafeMatcher<User> {
 ```java
 get("http://localhost/users")
 	.param("id", "1")
-	.validate(
+	.expect(
 		as(User.class, loginIs("Sam"))
 	)
 	.send();
@@ -420,7 +420,7 @@ public static Validation statusCodeBetween(int min, int max) {
 ```java
 get("http://localhost/users")
 	.param("id", id)
-	.validate(statusCodeBetween(200, 300))
+	.expect(statusCodeBetween(200, 300))
 	.send();
 ```
 
@@ -441,7 +441,7 @@ get("http://localhost/users")
 ```java
 get("http://localhost/users")
 	.param("id", id)
-	.validate(
+	.expect(
 		when(statusCode(400),
 			body("error.message", containsString("One of the specified parameters is invalid."))
 		)
@@ -453,7 +453,7 @@ get("http://localhost/users")
 ```java
 get("http://localhost/users")
         .param("id", id)
-        .validate(
+        .expect(
                 when(id < 0,
                         body("error.message", containsString("One of the specified parameters is invalid."))
                 )
@@ -466,7 +466,7 @@ get("http://localhost/users")
 ```java
 get("http://localhost/users")
         .param("id", id)
-        .validate(
+        .expect(
                 when(id < 0, then(
                         statusCode(400),
                         body("error.message", containsString("One of the specified parameters is invalid."))
@@ -480,7 +480,7 @@ get("http://localhost/users")
 ```java
 get("http://localhost/users")
         .param("id", id)
-        .validate(
+        .expect(
                 when(id < 0, then(
                         statusCode(400),
                         body("error.message", containsString("One of the specified parameters is invalid."))
@@ -507,7 +507,7 @@ get("http://localhost/users")
 public static RequestSpecification getUser(int id) {
     return get("http://localhost/users")
             .param("id", id)
-            .validate(
+            .expect(
                     byDefault(
                             statusCode(200),
                             body("user.id", equalTo(id))
@@ -521,7 +521,7 @@ public static RequestSpecification getUser(int id) {
 
 ```java
 getUser(-1)
-    .validate(
+    .expect(
            statusCode(400),
            body("error.message", containsString("One of the specified parameters is invalid."))
     )
